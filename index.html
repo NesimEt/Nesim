@@ -346,7 +346,8 @@ ${pmi>=0?`<div class="card"><b>${t("shot")}</b><p class="mut">${t("shoth")}</p><
 function shotPrev(f){if(!f)return;const g=new Image;g.onload=()=>{SHOT=encImg(g,1600,260e3);const e=$("sp2");e.src=SHOT;e.style.display="block";const he=$("shE");if(he)he.textContent="";const f=$("sf");if(f)f.classList.remove("bad")};g.src=URL.createObjectURL(f)}
 function submitPay(){if(!SHOT){$("sf").classList.add("bad");$("shE").textContent=t("fillinfo")+" — "+t("needshot");return}const m=PM[pmi];placeOrder({shot:SHOT,pay:{n:m.n,a:m.a,h:m.h}})}
 function placeOrder(x){if(IMB)return toast(t("blocked"));const G=grp();let dt="";if(mode=="p"){const d=new Date(ck.dd+"T00:00:00"),h=+ck.tm;dt=ethStr(d)+" · "+ethT(h)+" ("+ck.dd+" "+String(h).padStart(2,"0")+":00)"}
-OR.unshift({id:String(Date.now()),uid:U.uid,ts:Date.now(),it:G.map(({p,q})=>({id:p.id,n:p.n,pr:p.pr,q})),tot:gtot(G),m:mode,dt,n:ck.n.trim(),tl:"+251"+ck.ph.trim(),rg:ck.reg||"",ct:ck.city||"",wr:ck.wor||"",kb:ck.keb||"",lat:ck.lat||null,lng:ck.lng||null,s:0,...(x||{})});
+const grs={};G.forEach(g=>{const k=g.p.ow||"";(grs[k]=grs[k]||[]).push(g)});let oi=0;const base={m:mode,dt,n:ck.n.trim(),tl:"+251"+ck.ph.trim(),rg:ck.reg||"",ct:ck.city||"",wr:ck.wor||"",kb:ck.keb||"",lat:ck.lat||null,lng:ck.lng||null,s:0,...(x||{})};
+Object.entries(grs).reverse().forEach(([k,g])=>{OR.unshift({id:String(Date.now()+(oi++)),uid:U.uid,ts:Date.now(),it:g.map(({p,q})=>({id:p.id,n:p.n,pr:p.pr,q})),tot:gtot(g),sl:k,...base})});
 sv("n_o",OR);{const no=OR[0];notify(U.uid,"cus_order",{o:onum(no)},{t:"o",id:no.id});notify(adminsWith("can_manage_orders"),"adm_order",{o:onum(no),n:no.n},{t:"o",id:no.id});toast(t("n_cus_order").replace("{o}",onum(no)))}cart=[];ck={};SHOT=null;tab="home";draw();ovr(tp(t("orders"))+`<div class="w"><div class="empty"><span style="color:var(--acc)">${IC.check}</span><br><br>${x&&x.shot?t("done2").replace("{n}",SET.wait||15):t("done")}<br><br><button class="btn" onclick="ovr()">${t("ok")}</button></div></div>`)}
 const irow=x=>{const p=P.find(y=>y.id==x.id);return`<div class="ci" style="margin:6px 0;padding:8px" ${p?`onclick="det(${p.id})"`:""}>${p?`<img src="${img(p,0)}" style="width:52px;height:52px" alt="">`:""}<div class="cb2"><b>${esc(x.n)}</b><div class="mut">${(x.q||1)>1?"× "+x.q+" · ":""}${fm(x.pr)}</div></div></div>`};
 const oaddr=o=>o.rg!==undefined?[o.rg,o.ct,o.wr,o.kb].filter(Boolean).join(" · "):o.ad||"";
@@ -508,6 +509,7 @@ on(cl("banners"),a=>{a.sort((x,y)=>((x.o??1e9)-(y.o??1e9))||String(y._i).localeC
 if(U){on(can("can_manage_orders")?cl("orders"):F.query(cl("orders"),F.where("uid","==",U.uid)),a=>{OR=a.sort((x,y)=>String(y.id).localeCompare(String(x.id)));PREV.n_o=pmap("n_o",a);dr()});
 on(can("can_inbox")?cl("inbox"):F.query(cl("inbox"),F.where("cid","==",U.uid)),a=>{MS=a.sort((x,y)=>x.ts-y.ts);PREV.n_m=pmap("n_m",a);dr();inbRe()});
 unsub.push(F.onSnapshot(F.query(F.collection(db,"users",U.uid,"notifs"),F.orderBy("ts","desc"),F.limit(40)),sn=>{const a=sn.docs.map(d=>({...d.data(),id:d.id}));ntArrive(a);NT=a;draw()},fe));
+on(F.query(cl("orders"),F.where("sl","==",U.uid)),a=>{ORS=a;dr()});
 unsub.push(F.onSnapshot(F.doc(db,"blocks",U.uid),d=>{IMB=d.exists();draw()},()=>{}));
 if(can("can_block_users")||can("can_inbox")||can("can_view_customers"))on(cl("blocks"),a=>{BLK={};a.forEach(x=>BLK[x.uid]=1);draw()});
 unsub.push(F.onSnapshot(F.doc(db,"favs",U.uid),d=>{FV=d.exists()?d.data().ids||[]:[];draw()},fe))}}
@@ -613,14 +615,17 @@ function dash(){const tl=[].concat(A==1?[["p","prods"],["o","ords2"],["b","banne
 if(!tl.find(x=>x[0]===at))at=tl.length?tl[0][0]:"x";
 const tabs=tl.map(([k,l])=>`<button class="chip ${at==k?"on":""}" onclick="if(at=='s'&&'${k}'!='s')SU=false;if('${k}'=='u')USR=null;at='${k}';ed=0;es=null;${k=="s"?"SU?loadStaff():draw()":"draw()"}">${t(l)}</button>`).join("");
 return`<h2>${t(A==1?"owner":"admin")}</h2><div class="chips">${tabs}</div>`+(at=="m"?meBody():at=="p"?admP():at=="o"?admO():at=="b"?admB():at=="y"?admPay():at=="s"?admS():at=="u"?admU():at=="c"?admC():at=="g"?admG():`<div class="empty">${t("empty")}</div>`)}
-let SDL=null,SDLU="";
+let ORS=[],SDL=null,SDLU="";
+const myOrd=()=>FBON?ORS:OR.filter(o=>o.sl===U.uid);
+function sSt(id,v){v=+v;const o=myOrd().find(x=>x.id===id);if(!o)return;o.s=v;if(v==3)o.rj=L==="am"?"በሻጩ ውድቅ ተደርጓል":"Declined by seller";else delete o.rj;o.by=U.name;if(FBON){const d={s:v,by:U.name};if(v==3)d.rj=o.rj;F.updateDoc(F.doc(db,"orders",id),d).catch(fe)}else sv("n_o",OR);draw()}
+function sOl(){const a=[...myOrd()].sort((x,y)=>String(y.id).localeCompare(String(x.id)));return a.length?a.map(o=>`<div class="card"><div class="row" style="border:0;padding:0"><b>${onum(o)}</b><select onchange="sSt('${o.id}',this.value)">${[0,1,2,3].map(k=>`<option value="${k}" ${o.s==k?"selected":""}>${t("st"+k)}</option>`).join("")}</select></div><div class="mut">${ago(o.ts||+o.id)} · ${esc(o.n)} · <a href="tel:${esc(o.tl)}" class="st">${esc(o.tl)}</a></div>${o.it.map(irow).join("")}<div class="row"><span>${o.m=="d"?t("deliv"):t("pick")}</span><b>${fm(o.tot)}</b></div><div class="mut">${o.m=="d"?esc(oaddr(o))+(o.lat?` · <a class="st" href="https://maps.google.com/?q=${o.lat},${o.lng}" target="_blank">${t("mapl")}</a>`:""):esc(o.dt)}</div></div>`).join(""):`<div class="empty">${t("empty")}</div>`}
 function ad2(){if(tab==="sd")draw();else adm()}
 function fabGo(){if(!U){PEND=fabGo;authOv();return}ed=-1;tab="sd";draw();scrollTo(0,0)}
 function logAct(a,d){try{const l={ts:Date.now(),a,d:String(d||"").slice(0,120)};if(FBON&&U)F.setDoc(F.doc(db,"userlogs",U.uid,"items","l"+l.ts+Math.floor(Math.random()*99)),l).catch(()=>{});else if(U){const k="n_log_"+U.uid,v=JSON.parse(localStorage.getItem(k)||"[]");v.unshift(l);localStorage.setItem(k,JSON.stringify(v.slice(0,100)))}}catch(e){}}
 async function loadLog(uid,cb){try{if(FBON){const q=F.query(F.collection(db,"userlogs",uid,"items"),F.orderBy("ts","desc"),F.limit(40)),sn=await F.getDocs(q);cb(sn.docs.map(d=>d.data()))}else cb(JSON.parse(localStorage.getItem("n_log_"+uid)||"[]"))}catch(e){cb([])}}
 const logRows=a=>a&&a.length?a.map(l=>`<div class="lg1"><span>${t("la_"+l.a)||l.a}${l.d?" · "+esc(l.d):""}</span><span class="mut">${ago(l.ts)}</span></div>`).join(""):`<div class="mut" style="padding:8px 0">${t("nolog")}</div>`;
 function sdash(){if(SDLU!==U.uid){SDLU=U.uid;SDL=null;loadLog(U.uid,a=>{SDL=a;if(tab==="sd")draw()})}
-return`<h2>${t("dashb")}</h2>${admP()}<h3 style="margin:18px 0 6px">${t("mylog")}</h3><div class="card" style="padding:4px 14px">${SDL?logRows(SDL):`<div class="mut" style="padding:8px 0">…</div>`}</div>`}
+return`<h2>${t("dashb")}</h2><h3 style="margin:6px 0">${t("ords2")} (${myOrd().length})</h3>${sOl()}<h3 style="margin:18px 0 6px">${t("myp")}</h3>${admP()}<h3 style="margin:18px 0 6px">${t("mylog")}</h3><div class="card" style="padding:4px 14px">${SDL?logRows(SDL):`<div class="mut" style="padding:8px 0">…</div>`}</div>`}
 let USR=null,UEX="",ULG=null;
 async function loadUsers(){try{if(FBON){const sn=await F.getDocs(F.collection(db,"users"));USR=sn.docs.map(d=>({uid:d.id,...d.data()}))}else USR=[]}catch(e){USR=[];fe(e)}draw()}
 function admU(){if(!USR){loadUsers();return`<div class="empty">…</div>`}
