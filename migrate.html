@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NesimEt ዳታ ማዛወሪያ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Noto Sans Ethiopic",sans-serif;background:#f6f7f9;color:#111;padding:16px;max-width:560px;margin-inline:auto}
+h1{font-size:20px;margin:8px 0 4px}
+p.s{color:#555;margin:0 0 14px;font-size:14px}
+.c{background:#fff;border:1px solid #e3e5e8;border-radius:14px;padding:14px;margin:0 0 12px}
+.c h2{font-size:16px;margin:0 0 8px}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;background:#111;color:#fff;width:100%;margin-top:8px}
+button:disabled{opacity:.4}
+button.g{background:#fff;color:#111;border:1px solid #ccc}
+label{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:8px}
+#log{font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;background:#0e1116;color:#d6e2f0;border-radius:12px;padding:10px;min-height:80px;max-height:260px;overflow:auto}
+.ok{color:#0a7d33;font-weight:600}.er{color:#b3261e;font-weight:600}
+.n{font-size:14px}
+</style>
+</head>
+<body>
+<h1>NesimEt ዳታ ማዛወሪያ</h1>
+<p class="s">ከድሮው ፕሮጀክት ወደ አዲሱ (nesimet)። ጊዜያዊ ገጽ ነው፤ ከጨረስክ በኋላ ከ GitHub ሰርዘው።</p>
+
+<div class="c">
+<h2>1. የድሮውን ዳታ አንብብ</h2>
+<div class="n" id="s1">ገና አልተነበበም።</div>
+<button id="b1">የድሮውን ዳታ አንብብ</button>
+</div>
+
+<div class="c">
+<h2>2. በአዲሱ ባለቤት አካውንት ግባ</h2>
+<div class="n" id="s2">ገና አልገባህም። <b>nesimet.app@gmail.com</b> ተጠቀም።</div>
+<button id="b2" disabled>በ Google ግባ</button>
+</div>
+
+<div class="c">
+<h2>3. ወደ አዲሱ ገልብጥ</h2>
+<label><input type="checkbox" id="own" checked> <span>ሁሉንም ምርቶች የአዲሱ ባለቤት (እኔ) ምርቶች አድርግ (ድሮ ባለቤት ተጠቃሚዎች በአዲሱ ፕሮጀክት ስለማይኖሩ)</span></label>
+<label><input type="checkbox" id="ovw"> <span>አዲሱ ላይ ያሉትን ተመሳሳይ መታወቂያ ያላቸው በላያቸው ጻፍ</span></label>
+<button id="b3" disabled>ገልብጥ</button>
+</div>
+
+<div class="c"><h2>ሂደት</h2><div id="log">…</div></div>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const log=(m,c)=>{const l=$("log");l.textContent+=(l.textContent==="…"?"":"\n")+m;l.scrollTop=l.scrollHeight};
+const OLD={apiKey:"AIzaSyBr24ffWOA2VqXTZ14iDMfWL7JJtekPh9c",authDomain:"nesimelectronics-9b89c.firebaseapp.com",projectId:"nesimelectronics-9b89c",storageBucket:"nesimelectronics-9b89c.firebasestorage.app",messagingSenderId:"60849875524",appId:"1:60849875524:web:834c37468bc97cdd25ea11"};
+const NEW={apiKey:"AIzaSyCj5dDrtcJqHTkxDQDCtuHBjvz5ss8jfAA",authDomain:"nesimet.firebaseapp.com",projectId:"nesimet",storageBucket:"nesimet.firebasestorage.app",messagingSenderId:"1075299442493",appId:"1:1075299442493:web:11e39e8c190e8544e72f54"};
+// what is copied: whole collections + single settings docs
+const COLS=["products","banners","announcements","media"];
+const SETS=["app","pay","pn"];
+const B="https://www.gstatic.com/firebasejs/10.12.2/";
+let A,FS,AU,oldDb,newApp,newDb,newAuth,user=null,DATA=null;
+try{
+  const [a,fs,au]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-auth.js")]);
+  A=a;FS=fs;AU=au;
+  const oa=A.initializeApp(OLD,"old");oldDb=FS.getFirestore(oa);
+  newApp=A.initializeApp(NEW,"new");newDb=FS.getFirestore(newApp);newAuth=AU.getAuth(newApp);
+  AU.onAuthStateChanged(newAuth,u=>{user=u;ui()});
+}catch(e){log("Firebase መጫን አልተቻለም: "+e.message,"er")}
+
+function ui(){
+  $("b2").disabled=!A||!!user;
+  $("s2").innerHTML=user?`ገብተሃል: <b class="ok">${user.email}</b>`:"ገና አልገባህም። <b>nesimet.app@gmail.com</b> ተጠቀም።";
+  $("b3").disabled=!(DATA&&user);
+}
+
+$("b1").onclick=async()=>{
+  $("b1").disabled=true;DATA={cols:{},sets:{}};log("የድሮውን ዳታ በማንበብ ላይ…");
+  try{
+    for(const c of COLS){
+      const sn=await FS.getDocs(FS.collection(oldDb,c));
+      DATA.cols[c]=sn.docs.map(d=>({id:d.id,data:d.data()}));
+      log(`  ${c}: ${DATA.cols[c].length}`);
+    }
+    for(const s of SETS){
+      const d=await FS.getDoc(FS.doc(oldDb,"settings",s));
+      if(d.exists())DATA.sets[s]=d.data();
+      log(`  settings/${s}: ${d.exists()?"አለ":"የለም"}`);
+    }
+    const n=COLS.map(c=>`${c} ${DATA.cols[c].length}`).join(" · ");
+    $("s1").innerHTML=`<span class="ok">ተነብቧል</span><br>${n}`;
+  }catch(e){DATA=null;log("ስህተት: "+e.message,"er");$("s1").innerHTML='<span class="er">አልተሳካም</span>: '+e.message}
+  $("b1").disabled=false;ui();
+};
+
+$("b2").onclick=async()=>{
+  try{await AU.signInWithPopup(newAuth,new AU.GoogleAuthProvider())}
+  catch(e){log("መግቢያ ስህተት: "+e.message,"er")}
+};
+
+$("b3").onclick=async()=>{
+  if(!DATA||!user)return;
+  $("b3").disabled=true;
+  const own=$("own").checked,ovw=$("ovw").checked;
+  let ok=0,skip=0,bad=0;
+  const put=async(ref,data,label)=>{
+    try{
+      if(!ovw){const ex=await FS.getDoc(ref);if(ex.exists()){skip++;log("  ዘለልኩ (አለ): "+label);return}}
+      await FS.setDoc(ref,data);ok++;
+    }catch(e){bad++;log("  ✗ "+label+": "+e.message,"er")}
+  };
+  log("መገልበጥ ተጀመረ…");
+  for(const c of COLS){
+    log(c+"…");
+    for(const x of DATA.cols[c]){
+      const d={...x.data};
+      if(c==="products"&&own)d.ow=user.uid;
+      await put(FS.doc(newDb,c,x.id),d,c+"/"+x.id);
+    }
+  }
+  for(const s of SETS){
+    if(DATA.sets[s])await put(FS.doc(newDb,"settings",s),DATA.sets[s],"settings/"+s);
+  }
+  log(`\nአለቀ: ተገልብጧል ${ok} · ተዘሏል ${skip} · ስህተት ${bad}`,bad?"er":"ok");
+  if(bad)log("ስህተት ካለ ሁሉም ባለቤት (nesimet.app) እንደገባህ እና roles/invites ሰነዶች እንዳሉ አረጋግጥ።");
+  else log("✔ ተሳክቷል። አሁን nesimet.github.io ን አድስና ምርቶችን አረጋግጥ።","ok");
+  $("b3").disabled=false;
+};
+</script>
+</body>
+</html>
