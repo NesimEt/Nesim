@@ -615,7 +615,7 @@ on(cl("comments"),a=>{RV=a.sort((x,y)=>(y.ts||0)-(x.ts||0));PREV.n_r=pmap("n_r",
 if(U){on(F.query(cl("dms"),F.where("u","array-contains",U.uid)),a=>{DMS=a;dr();dmRe()});unsub.push(F.onSnapshot(F.doc(db,"userblocks",U.uid),d=>{BLKU=new Set(d.exists()?d.data().ids||[]:[]);dr()},()=>{}))}
 on(cl("announcements"),a=>{ANN=a.sort((x,y)=>x.ts-y.ts);dr()});
 on(cl("banners"),a=>{a.sort((x,y)=>((x.o??1e9)-(y.o??1e9))||String(y._i).localeCompare(x._i));if(BLD&&JSON.stringify(a)===JSON.stringify(BN))return;BN=a;BLD=1;idbPut("cache_b",BN);PREV.n_b=pmap("n_b",a);mload()});
-if(U){on(can("can_manage_orders")?cl("orders"):F.query(cl("orders"),F.where("uid","==",U.uid)),a=>{OR=a.sort((x,y)=>String(y.id).localeCompare(String(x.id)));PREV.n_o=pmap("n_o",a);dr()});
+if(U){on(can("can_manage_orders")?cl("orders"):F.query(cl("orders"),F.where("uid","==",U.uid)),a=>{a=a.filter(o=>!o.sl||o.uid===U.uid);OR=a.sort((x,y)=>String(y.id).localeCompare(String(x.id)));PREV.n_o=pmap("n_o",a);dr()});
 on(can("can_inbox")?cl("inbox"):F.query(cl("inbox"),F.where("cid","==",U.uid)),a=>{MS=a.sort((x,y)=>x.ts-y.ts);PREV.n_m=pmap("n_m",a);dr();inbRe()});
 unsub.push(F.onSnapshot(F.query(F.collection(db,"users",U.uid,"notifs"),F.orderBy("ts","desc"),F.limit(40)),sn=>{const a=sn.docs.map(d=>({...d.data(),id:d.id}));ntArrive(a);NT=a;draw()},fe));
 on(F.query(cl("orders"),F.where("sl","==",U.uid)),a=>{ORS=a;dr()});
