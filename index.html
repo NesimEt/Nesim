@@ -53,9 +53,10 @@ header .w{display:flex;align-items:center;justify-content:space-between;padding-
 .dots i{width:6px;height:6px;border-radius:3px;background:#fff6;transition:.25s}.dots i.on{background:#fff;width:16px}
 .sr{display:flex;gap:8px;margin-top:12px}
 .sr{align-items:stretch}.sr .ic{height:auto!important;min-height:46px}.sr .fb{width:auto;padding:0 11px;margin:0;gap:6px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}.sr .fb.on{border-color:var(--acc);color:var(--acc)}.sr{margin-bottom:12px}
-.sr{position:sticky;top:calc(var(--hh,58px) - 1px);z-index:4;background:var(--bg);padding:8px 0;margin-top:4px;margin-bottom:6px}.sr input{min-width:0;width:0}
+.sr{position:sticky;top:calc(var(--hh,58px) - 1px);z-index:4;background:var(--bg);padding:5px 0;margin-top:2px;margin-bottom:4px}
+.sr .ic{min-height:38px!important}.sr input{padding:7px 13px!important;font-size:15px}.sr input{min-width:0;width:0}
 .sbx{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;pointer-events:auto;outline:0}
-.sx .top{position:sticky;top:0;z-index:20;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:8px;min-height:0;background:var(--bg);pointer-events:auto;align-items:center}.sx .top>button:first-child{top:calc(10px + env(safe-area-inset-top,0px))}.sx .sbx{height:42px;box-sizing:border-box;padding:0 14px}
+.sx .top{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px 14px;min-height:0;background:var(--bg);pointer-events:auto;align-items:center}.sx .top>button:first-child{position:static;flex:none;top:auto;left:auto;width:42px;height:42px;box-shadow:none;background:transparent;border:0;pointer-events:auto}.sx .sbx{height:42px;box-sizing:border-box;padding:0 14px}
 
 .ov.sx{animation:sxup .26s cubic-bezier(.2,.8,.2,1)}@keyframes sxup{from{transform:translateY(80px);opacity:0}to{transform:none;opacity:1}}.sr input{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .chips{display:flex;gap:8px;margin:12px 0;overflow-x:auto}
